@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoFlow — Automação que Transforma</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --azul: #0078D4;
+    --azul-escuro: #004F8C;
+    --azul-claro: #E6F2FB;
+    --verde: #107C10;
+    --verde-claro: #EAF3DE;
+    --laranja: #C45200;
+    --laranja-claro: #FFF1E0;
+    --cinza-bg: #F7F8FA;
+    --cinza-borda: #E2E5EA;
+    --texto: #1A1D23;
+    --texto-muted: #6B7280;
+    --branco: #FFFFFF;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    color: var(--texto);
+    background: var(--branco);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--cinza-borda);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.4rem;
+    color: var(--azul-escuro);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--azul);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 16px; font-weight: 800;
+  }
+  .nav-links { display: flex; align-items: center; gap: 2rem; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--texto-muted); font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--azul); }
+  .nav-cta {
+    background: var(--azul); color: white;
+    padding: 0.5rem 1.25rem; border-radius: 8px;
+    text-decoration: none; font-size: 0.9rem; font-weight: 500;
+    transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--azul-escuro); color: white; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #001F3F 0%, #003366 40%, #004F8C 70%, #0078D4 100%);
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 100px 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 60%, rgba(0,120,212,0.3) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(16,124,16,0.15) 0%, transparent 50%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 760px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 100px; padding: 6px 16px;
+    color: rgba(255,255,255,0.9); font-size: 0.82rem; font-weight: 500;
+    margin-bottom: 2rem;
+    animation: fadeDown 0.6s ease both;
+  }
+  .badge-dot { width: 6px; height: 6px; background: #4ADE80; border-radius: 50%; }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 800; line-height: 1.05;
+    color: white; margin-bottom: 1.5rem;
+    animation: fadeUp 0.7s 0.1s ease both;
+  }
+  .hero h1 span { color: #60C4FF; }
+  .hero p {
+    font-size: 1.15rem; color: rgba(255,255,255,0.75);
+    max-width: 540px; margin: 0 auto 2.5rem;
+    font-weight: 300;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+  .hero-btns {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    animation: fadeUp 0.7s 0.3s ease both;
+  }
+  .btn-primary {
+    background: white; color: var(--azul-escuro);
+    padding: 0.85rem 2rem; border-radius: 10px;
+    font-weight: 600; font-size: 0.95rem; text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.25); }
+  .btn-ghost {
+    background: transparent; color: white;
+    padding: 0.85rem 2rem; border-radius: 10px;
+    font-weight: 500; font-size: 0.95rem; text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.3);
+    transition: background 0.2s;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.1); }
+  .hero-stats {
+    display: flex; gap: 3rem; justify-content: center; margin-top: 4rem;
+    animation: fadeUp 0.7s 0.4s ease both;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem; font-weight: 800; color: white;
+  }
+  .stat-label { font-size: 0.82rem; color: rgba(255,255,255,0.55); }
+
+  /* SECTIONS */
+  section { padding: 5rem 2rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-tag {
+    display: inline-block;
+    background: var(--azul-claro); color: var(--azul-escuro);
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; border-radius: 6px; padding: 4px 12px;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    font-weight: 700; line-height: 1.15;
+    margin-bottom: 1rem; color: var(--texto);
+  }
+  .section-sub { color: var(--texto-muted); font-size: 1.05rem; max-width: 560px; font-weight: 300; }
+
+  /* COMO FUNCIONA */
+  .como { background: var(--cinza-bg); }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .step {
+    background: white; border-radius: 16px;
+    border: 1px solid var(--cinza-borda);
+    padding: 1.75rem;
+    position: relative;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .step:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.08); }
+  .step-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem; font-weight: 800;
+    color: var(--azul-claro); line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .step h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .step p { font-size: 0.88rem; color: var(--texto-muted); line-height: 1.6; }
+  .step-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 1rem;
+  }
+
+  /* CURSOS */
+  .cursos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .curso-card {
+    background: white; border-radius: 16px;
+    border: 1px solid var(--cinza-borda);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+  }
+  .curso-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(0,0,0,0.1); }
+  .curso-thumb {
+    height: 160px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3.5rem; position: relative; overflow: hidden;
+  }
+  .curso-thumb::after {
+    content: ''; position: absolute; inset: 0;
+    background: rgba(0,0,0,0.15);
+  }
+  .curso-body { padding: 1.25rem; }
+  .curso-level {
+    display: inline-block; font-size: 0.72rem; font-weight: 600;
+    border-radius: 6px; padding: 3px 10px; margin-bottom: 0.75rem;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .level-iniciante { background: var(--verde-claro); color: var(--verde); }
+  .level-intermediario { background: var(--laranja-claro); color: var(--laranja); }
+  .level-avancado { background: #FEE2E2; color: #B91C1C; }
+  .curso-body h3 { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; line-height: 1.3; }
+  .curso-body p { font-size: 0.85rem; color: var(--texto-muted); margin-bottom: 1rem; }
+  .curso-meta { display: flex; align-items: center; justify-content: space-between; }
+  .curso-info { display: flex; gap: 1rem; font-size: 0.8rem; color: var(--texto-muted); }
+  .curso-preco { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; color: var(--azul); }
+  .curso-btn {
+    display: block; width: 100%;
+    background: var(--azul); color: white;
+    border: none; border-radius: 8px;
+    padding: 0.65rem; font-size: 0.88rem; font-weight: 500;
+    cursor: pointer; margin-top: 1rem; text-align: center;
+    text-decoration: none; transition: background 0.2s;
+  }
+  .curso-btn:hover { background: var(--azul-escuro); }
+
+  /* EBOOKS */
+  .ebooks-bg { background: var(--cinza-bg); }
+  .ebooks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .ebook-card {
+    background: white; border-radius: 16px;
+    border: 1px solid var(--cinza-borda);
+    padding: 1.5rem;
+    display: flex; flex-direction: column;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .ebook-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.1); }
+  .ebook-cover {
+    height: 140px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem; margin-bottom: 1rem;
+    position: relative; overflow: hidden;
+  }
+  .ebook-cover-inner {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 1rem;
+  }
+  .ebook-cover-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 0.7rem;
+    text-align: center; line-height: 1.2;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .ebook-tag {
+    font-size: 0.72rem; font-weight: 600;
+    border-radius: 6px; padding: 3px 10px; margin-bottom: 0.5rem;
+    display: inline-block;
+  }
+  .ebook-card h3 { font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700; margin-bottom: 0.4rem; line-height: 1.3; }
+  .ebook-card p { font-size: 0.82rem; color: var(--texto-muted); flex: 1; margin-bottom: 1rem; line-height: 1.5; }
+  .ebook-footer { display: flex; align-items: center; justify-content: space-between; }
+  .ebook-preco { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; color: var(--azul); }
+  .ebook-btn {
+    background: white; color: var(--azul);
+    border: 1.5px solid var(--azul); border-radius: 7px;
+    padding: 0.4rem 1rem; font-size: 0.82rem; font-weight: 500;
+    cursor: pointer; text-decoration: none;
+    transition: all 0.2s;
+  }
+  .ebook-btn:hover { background: var(--azul); color: white; }
+
+  /* SERVIÇOS */
+  .servicos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .servico-card {
+    border-radius: 16px; padding: 1.75rem;
+    border: 1px solid var(--cinza-borda);
+    transition: transform 0.2s;
+  }
+  .servico-card:hover { transform: translateY(-3px); }
+  .servico-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .servico-card h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .servico-card p { font-size: 0.88rem; color: var(--texto-muted); line-height: 1.6; margin-bottom: 1rem; }
+  .servico-list { list-style: none; }
+  .servico-list li { font-size: 0.83rem; color: var(--texto-muted); padding: 3px 0; display: flex; gap: 8px; align-items: flex-start; }
+  .servico-list li::before { content: '✓'; color: var(--verde); font-weight: 700; flex-shrink: 0; }
+
+  /* DEPOIMENTOS */
+  .depo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .depo-card {
+    background: white; border-radius: 16px;
+    border: 1px solid var(--cinza-borda);
+    padding: 1.5rem;
+  }
+  .depo-stars { color: #F59E0B; font-size: 0.85rem; margin-bottom: 0.75rem; letter-spacing: 2px; }
+  .depo-text { font-size: 0.9rem; line-height: 1.65; margin-bottom: 1.25rem; font-style: italic; color: var(--texto); }
+  .depo-autor { display: flex; align-items: center; gap: 10px; }
+  .depo-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem;
+    color: white; flex-shrink: 0;
+  }
+  .depo-nome { font-weight: 600; font-size: 0.88rem; }
+  .depo-cargo { font-size: 0.78rem; color: var(--texto-muted); }
+
+  /* CTA FINAL */
+  .cta-final {
+    background: linear-gradient(135deg, #001F3F, #003A70);
+    color: white; text-align: center;
+    padding: 6rem 2rem;
+  }
+  .cta-final h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800; margin-bottom: 1rem;
+  }
+  .cta-final p { color: rgba(255,255,255,0.7); font-size: 1.05rem; margin-bottom: 2.5rem; font-weight: 300; }
+  .cta-form {
+    display: flex; gap: 0.75rem; justify-content: center;
+    flex-wrap: wrap; max-width: 480px; margin: 0 auto;
+  }
+  .cta-input {
+    flex: 1; min-width: 220px;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px; padding: 0.85rem 1.25rem;
+    color: white; font-size: 0.9rem; font-family: 'DM Sans', sans-serif;
+    outline: none;
+  }
+  .cta-input::placeholder { color: rgba(255,255,255,0.45); }
+  .cta-input:focus { border-color: rgba(255,255,255,0.5); }
+  .cta-submit {
+    background: white; color: var(--azul-escuro);
+    border: none; border-radius: 10px;
+    padding: 0.85rem 1.75rem; font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    white-space: nowrap; transition: transform 0.2s;
+  }
+  .cta-submit:hover { transform: translateY(-2px); }
+
+  /* FOOTER */
+  footer {
+    background: #0D1117; color: rgba(255,255,255,0.6);
+    padding: 3rem 2rem 2rem;
+  }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; max-width: 1100px; margin: 0 auto; }
+  .footer-brand { color: white; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem; margin-bottom: 0.75rem; }
+  .footer-desc { font-size: 0.85rem; line-height: 1.7; max-width: 240px; }
+  .footer-col h4 { color: rgba(255,255,255,0.9); font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem; }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 0.5rem; }
+  .footer-col ul li a { color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.82rem; transition: color 0.2s; }
+  .footer-col ul li a:hover { color: white; }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    margin-top: 2.5rem; padding-top: 1.5rem;
+    text-align: center; font-size: 0.8rem; max-width: 1100px; margin-left: auto; margin-right: auto;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--cinza-borda); border-radius: 3px; }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .hero-stats { gap: 1.5rem; }
+    .stat-num { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="logo-icon">A</div>
+    AutoFlow
+  </a>
+  <ul class="nav-links">
+    <li><a href="#como-funciona">Como funciona</a></li>
+    <li><a href="#cursos">Cursos</a></li>
+    <li><a href="#ebooks">E-books</a></li>
+    <li><a href="#servicos">Serviços</a></li>
+    <li><a href="#contato" class="nav-cta">Começar agora</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      Power Automate Desktop · Excel · VBA · Python
+    </div>
+    <h1>Automatize seu trabalho.<br><span>Multiplique seus resultados.</span></h1>
+    <p>Cursos práticos, e-books e serviços de automação para profissionais que querem eliminar tarefas repetitivas e focar no que realmente importa.</p>
+    <div class="hero-btns">
+      <a href="#cursos" class="btn-primary">Ver cursos</a>
+      <a href="#ebooks" class="btn-ghost">Baixar e-books</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">+1.200</div>
+        <div class="stat-label">Alunos ativos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">48</div>
+        <div class="stat-label">Aulas em vídeo</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">R$0</div>
+        <div class="stat-label">Para começar</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section class="como" id="como-funciona">
+  <div class="container">
+    <span class="section-tag">Como funciona</span>
+    <h2 class="section-title">Do zero à automação em 4 passos</h2>
+    <p class="section-sub">Método direto ao ponto. Você aprende na prática e já aplica no seu trabalho no mesmo dia.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon" style="background:#E6F2FB;">⚙️</div>
+        <div class="step-num">01</div>
+        <h3>Escolha sua ferramenta</h3>
+        <p>Power Automate Desktop, VBA, Excel avançado ou Python. Cada curso foca em uma ferramenta do zero ao profissional.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon" style="background:#EAF3DE;">▶️</div>
+        <div class="step-num">02</div>
+        <h3>Aprenda com projetos reais</h3>
+        <p>Nada de exercícios fictícios. Cada aula resolve um problema real de escritório: cobranças, relatórios, portais web.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon" style="background:#FFF1E0;">📁</div>
+        <div class="step-num">03</div>
+        <h3>Baixe os templates prontos</h3>
+        <p>Cada curso inclui os arquivos usados nas aulas. Adapte para o seu contexto e já use na segunda-feira.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon" style="background:#F0FFF4;">🚀</div>
+        <div class="step-num">04</div>
+        <h3>Monetize seu conhecimento</h3>
+        <p>Venda suas automações como serviço ou produto digital. Nossa trilha mostra como cobrar e precificar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CURSOS -->
+<section id="cursos">
+  <div class="container">
+    <span class="section-tag">Cursos</span>
+    <h2 class="section-title">Aprenda, aplique e venda</h2>
+    <p class="section-sub">Cursos 100% em português, com projetos práticos e suporte da comunidade.</p>
+    <div class="cursos-grid">
+
+      <div class="curso-card">
+        <div class="curso-thumb" style="background: linear-gradient(135deg, #0078D4, #004F8C);">
+          <div style="position:relative;z-index:1;color:white;font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;text-align:center;padding:1rem;">Power Automate<br>Desktop</div>
+        </div>
+        <div class="curso-body">
+          <span class="curso-level level-iniciante">Iniciante</span>
+          <h3>Power Automate Desktop — Do Zero ao Profissional</h3>
+          <p>Automatize portais web, planilhas e e-mails sem programar. Do primeiro fluxo à automação completa de processos.</p>
+          <div class="curso-meta">
+            <div class="curso-info">
+              <span>⏱ 6h de conteúdo</span>
+              <span>📚 32 aulas</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.75rem;">
+            <div><span style="font-size:0.78rem;color:var(--texto-muted);text-decoration:line-through;">R$197</span> <span class="curso-preco">R$97</span></div>
+            <div style="font-size:0.78rem;color:var(--verde);font-weight:600;">⭐ 4.9 (312 avaliações)</div>
+          </div>
+          <a href="#contato" class="curso-btn">Quero me matricular</a>
+        </div>
+      </div>
+
+      <div class="curso-card">
+        <div class="curso-thumb" style="background: linear-gradient(135deg, #217346, #0D5C2E);">
+          <div style="position:relative;z-index:1;color:white;font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;text-align:center;padding:1rem;">Excel & VBA<br>Avançado</div>
+        </div>
+        <div class="curso-body">
+          <span class="curso-level level-intermediario">Intermediário</span>
+          <h3>Excel & VBA — Automação e Macros para o Trabalho Real</h3>
+          <p>Macros, dashboards automáticos e integração com Outlook. Para quem já usa Excel e quer ir além das fórmulas.</p>
+          <div class="curso-meta">
+            <div class="curso-info">
+              <span>⏱ 8h de conteúdo</span>
+              <span>📚 40 aulas</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.75rem;">
+            <div><span style="font-size:0.78rem;color:var(--texto-muted);text-decoration:line-through;">R$247</span> <span class="curso-preco">R$127</span></div>
+            <div style="font-size:0.78rem;color:var(--verde);font-weight:600;">⭐ 4.8 (178 avaliações)</div>
+          </div>
+          <a href="#contato" class="curso-btn">Quero me matricular</a>
+        </div>
+      </div>
+
+      <div class="curso-card">
+        <div class="curso-thumb" style="background: linear-gradient(135deg, #3B48CC, #1A2485);">
+          <div style="position:relative;z-index:1;color:white;font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;text-align:center;padding:1rem;">Python para<br>Automação</div>
+        </div>
+        <div class="curso-body">
+          <span class="curso-level level-avancado">Avançado</span>
+          <h3>Python para Automação — Scripts que Trabalham por Você</h3>
+          <p>Web scraping, automação de arquivos, envio de e-mails e APIs. Para quem quer programar automações sob medida.</p>
+          <div class="curso-meta">
+            <div class="curso-info">
+              <span>⏱ 10h de conteúdo</span>
+              <span>📚 50 aulas</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.75rem;">
+            <div><span style="font-size:0.78rem;color:var(--texto-muted);text-decoration:line-through;">R$297</span> <span class="curso-preco">R$167</span></div>
+            <div style="font-size:0.78rem;color:var(--verde);font-weight:600;">⭐ 4.9 (94 avaliações)</div>
+          </div>
+          <a href="#contato" class="curso-btn">Quero me matricular</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- EBOOKS -->
+<section class="ebooks-bg" id="ebooks">
+  <div class="container">
+    <span class="section-tag">E-books</span>
+    <h2 class="section-title">Leitura direta, resultado imediato</h2>
+    <p class="section-sub">Guias práticos para ler no fim de semana e aplicar na segunda-feira.</p>
+    <div class="ebooks-grid">
+
+      <div class="ebook-card">
+        <div class="ebook-cover" style="background: linear-gradient(135deg, #0078D4, #003366);">
+          <div class="ebook-cover-inner">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">⚡</div>
+            <div class="ebook-cover-title" style="color:white;">Power Automate Desktop</div>
+            <div style="font-size:0.6rem;color:rgba(255,255,255,0.7);margin-top:4px;">DO ZERO À AUTOMAÇÃO PROFISSIONAL</div>
+          </div>
+        </div>
+        <span class="ebook-tag" style="background:var(--azul-claro);color:var(--azul-escuro);">Automação RPA</span>
+        <h3>Power Automate Desktop — Do Zero à Automação Profissional</h3>
+        <p>11 capítulos com projetos completos: e-mails de cobrança, consulta de CNPJ, Excel automático e como monetizar suas automações.</p>
+        <div class="ebook-footer">
+          <span class="ebook-preco">R$47</span>
+          <a href="#contato" class="ebook-btn">Comprar</a>
+        </div>
+      </div>
+
+      <div class="ebook-card">
+        <div class="ebook-cover" style="background: linear-gradient(135deg, #217346, #0A3D20);">
+          <div class="ebook-cover-inner">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">📊</div>
+            <div class="ebook-cover-title" style="color:white;">Excel sem Mistério</div>
+            <div style="font-size:0.6rem;color:rgba(255,255,255,0.7);margin-top:4px;">FÓRMULAS, TABELAS E DASHBOARDS</div>
+          </div>
+        </div>
+        <span class="ebook-tag" style="background:var(--verde-claro);color:var(--verde);">Excel</span>
+        <h3>Excel sem Mistério — Fórmulas e Dashboards para o Dia a Dia</h3>
+        <p>PROCV, ÍNDICE/CORRESP, Tabela Dinâmica e dashboards prontos. Para quem quer dominar Excel sem enrolação.</p>
+        <div class="ebook-footer">
+          <span class="ebook-preco">R$37</span>
+          <a href="#contato" class="ebook-btn">Comprar</a>
+        </div>
+      </div>
+
+      <div class="ebook-card">
+        <div class="ebook-cover" style="background: linear-gradient(135deg, #C45200, #7A3300);">
+          <div class="ebook-cover-inner">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">💰</div>
+            <div class="ebook-cover-title" style="color:white;">Venda sua Automação</div>
+            <div style="font-size:0.6rem;color:rgba(255,255,255,0.7);margin-top:4px;">GUIA DE NEGÓCIOS DIGITAIS</div>
+          </div>
+        </div>
+        <span class="ebook-tag" style="background:var(--laranja-claro);color:var(--laranja);">Negócios</span>
+        <h3>Venda sua Automação — Como Transformar Habilidade em Renda</h3>
+        <p>Como precificar, encontrar clientes, montar portfólio e vender fluxos de automação como produto digital ou serviço.</p>
+        <div class="ebook-footer">
+          <span class="ebook-preco">R$57</span>
+          <a href="#contato" class="ebook-btn">Comprar</a>
+        </div>
+      </div>
+
+      <div class="ebook-card">
+        <div class="ebook-cover" style="background: linear-gradient(135deg, #3B48CC, #1A1A5E);">
+          <div class="ebook-cover-inner">
+            <div style="font-size:2rem;margin-bottom:0.5rem;">🤖</div>
+            <div class="ebook-cover-title" style="color:white;">VBA do Zero</div>
+            <div style="font-size:0.6rem;color:rgba(255,255,255,0.7);margin-top:4px;">MACROS QUE RESOLVEM PROBLEMAS REAIS</div>
+          </div>
+        </div>
+        <span class="ebook-tag" style="background:#EDE9FE;color:#5B21B6;">VBA / Macro</span>
+        <h3>VBA do Zero — Macros que Resolvem Problemas Reais no Excel</h3>
+        <p>Loops, condicionais, interação com Outlook e criação de macros profissionais. Com exemplos de código prontos para usar.</p>
+        <div class="ebook-footer">
+          <span class="ebook-preco">R$47</span>
+          <a href="#contato" class="ebook-btn">Comprar</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SERVIÇOS -->
+<section id="servicos">
+  <div class="container">
+    <span class="section-tag">Serviços</span>
+    <h2 class="section-title">Quer que a gente automatize para você?</h2>
+    <p class="section-sub">Desenvolvemos automações sob medida para empresas e profissionais autônomos.</p>
+    <div class="servicos-grid">
+
+      <div class="servico-card" style="background:#E6F2FB;">
+        <div class="servico-icon">🌐</div>
+        <h3>Automação Web (RPA)</h3>
+        <p>Automação de portais, preenchimento de formulários e extração de dados com Power Automate Desktop.</p>
+        <ul class="servico-list">
+          <li>Consulta de CNPJ/CPF em portais</li>
+          <li>Download automático de documentos</li>
+          <li>Preenchimento de sistemas legados</li>
+          <li>Relatórios automáticos</li>
+        </ul>
+      </div>
+
+      <div class="servico-card" style="background:#EAF3DE;">
+        <div class="servico-icon">📧</div>
+        <h3>Automação de E-mails</h3>
+        <p>Macros VBA e fluxos PAD para disparo automático de cobranças, notificações e relatórios via Outlook.</p>
+        <ul class="servico-list">
+          <li>E-mails de cobrança personalizados</li>
+          <li>Notificações automáticas por planilha</li>
+          <li>Captura de assinatura e HTML</li>
+          <li>Envio em lote com anexos</li>
+        </ul>
+      </div>
+
+      <div class="servico-card" style="background:#FFF1E0;">
+        <div class="servico-icon">📊</div>
+        <h3>Dashboard & Relatórios</h3>
+        <p>Painéis automáticos no Excel que se atualizam com um clique e relatórios gerados sem intervenção manual.</p>
+        <ul class="servico-list">
+          <li>Dashboards com Tabela Dinâmica</li>
+          <li>Consolidação de múltiplas planilhas</li>
+          <li>Gráficos atualizados automaticamente</li>
+          <li>Exportação para PDF automática</li>
+        </ul>
+      </div>
+
+    </div>
+    <div style="text-align:center;margin-top:2.5rem;">
+      <a href="#contato" style="display:inline-block;background:var(--azul);color:white;padding:0.9rem 2.5rem;border-radius:10px;font-weight:600;text-decoration:none;font-size:0.95rem;transition:background 0.2s;" onmouseover="this.style.background='var(--azul-escuro)'" onmouseout="this.style.background='var(--azul)'">Solicitar orçamento gratuito</a>
+    </div>
+  </div>
+</section>
+
+<!-- DEPOIMENTOS -->
+<section style="background:var(--cinza-bg);">
+  <div class="container">
+    <span class="section-tag">Depoimentos</span>
+    <h2 class="section-title">O que dizem nossos alunos</h2>
+    <div class="depo-grid">
+
+      <div class="depo-card">
+        <div class="depo-stars">★★★★★</div>
+        <p class="depo-text">"Economizo 3 horas por dia com a automação de cobranças. Valeu cada centavo do curso. Em 2 semanas já tinha recuperado o investimento."</p>
+        <div class="depo-autor">
+          <div class="depo-avatar" style="background:var(--azul);">AM</div>
+          <div>
+            <div class="depo-nome">Ana Martins</div>
+            <div class="depo-cargo">Analista Financeira · São Paulo</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="depo-card">
+        <div class="depo-stars">★★★★★</div>
+        <p class="depo-text">"Aprendi Power Automate Desktop do zero e já fechei meu primeiro cliente pagando R$3.500 por um projeto de automação de consulta de CNPJ."</p>
+        <div class="depo-autor">
+          <div class="depo-avatar" style="background:var(--verde);">RC</div>
+          <div>
+            <div class="depo-nome">Ricardo Costa</div>
+            <div class="depo-cargo">Freelancer · Florianópolis</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="depo-card">
+        <div class="depo-stars">★★★★★</div>
+        <p class="depo-text">"O e-book de VBA é o mais prático que já li. Sem firula. Em uma tarde criei uma macro que substituiu 4 horas de trabalho manual por semana."</p>
+        <div class="depo-autor">
+          <div class="depo-avatar" style="background:var(--laranja);">JL</div>
+          <div>
+            <div class="depo-nome">Juliana Lima</div>
+            <div class="depo-cargo">Assistente Administrativa · Curitiba</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-final" id="contato">
+  <div class="container">
+    <h2>Pronto para começar?</h2>
+    <p>Receba conteúdo gratuito sobre automação e seja o primeiro a saber dos lançamentos.</p>
+    <div class="cta-form">
+      <input class="cta-input" type="email" placeholder="Seu melhor e-mail">
+      <button class="cta-submit">Quero aprender grátis</button>
+    </div>
+    <p style="font-size:0.78rem;color:rgba(255,255,255,0.35);margin-top:1rem;">Sem spam. Cancele quando quiser.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">⚡ AutoFlow</div>
+      <p class="footer-desc">Automação que transforma. Cursos, e-books e serviços para profissionais que querem mais tempo e resultados.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Cursos</h4>
+      <ul>
+        <li><a href="#">Power Automate Desktop</a></li>
+        <li><a href="#">Excel & VBA</a></li>
+        <li><a href="#">Python Automação</a></li>
+        <li><a href="#">Todos os cursos</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>E-books</h4>
+      <ul>
+        <li><a href="#">PAD — Do Zero ao Pro</a></li>
+        <li><a href="#">Excel sem Mistério</a></li>
+        <li><a href="#">VBA do Zero</a></li>
+        <li><a href="#">Venda sua Automação</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Empresa</h4>
+      <ul>
+        <li><a href="#">Sobre</a></li>
+        <li><a href="#">Serviços</a></li>
+        <li><a href="#">Contato</a></li>
+        <li><a href="#">Política de Privacidade</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 AutoFlow. Todos os direitos reservados. · Itajaí, SC</p>
+  </div>
+</footer>
+
+<script>
+  document.querySelector('.cta-submit').addEventListener('click', function() {
+    const input = document.querySelector('.cta-input');
+    if (input.value.includes('@')) {
+      this.textContent = '✓ Cadastrado com sucesso!';
+      this.style.background = '#D1FAE5';
+      this.style.color = '#065F46';
+      input.value = '';
+      setTimeout(() => {
+        this.textContent = 'Quero aprender grátis';
+        this.style.background = 'white';
+        this.style.color = 'var(--azul-escuro)';
+      }, 3000);
+    } else {
+      input.style.borderColor = 'rgba(255,100,100,0.6)';
+      input.placeholder = 'Digite um e-mail válido';
+      setTimeout(() => { input.style.borderColor = ''; input.placeholder = 'Seu melhor e-mail'; }, 2000);
+    }
+  });
+
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', function(e) {
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+</script>
+</body>
+</html>
